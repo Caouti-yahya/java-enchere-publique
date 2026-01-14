@@ -37,6 +37,8 @@
                   
                   <PasswordField fx:id="confirmPasswordField" promptText="Confirmer le mot de passe" prefWidth="400.0" />
                   
+                  <ComboBox fx:id="roleComboBox" promptText="Type de compte" prefWidth="400.0" />
+                  
                   <Label fx:id="messageLabel" wrapText="true" maxWidth="400.0" styleClass="error" visible="false" managed="false" />
                   
                   <VBox spacing="10" alignment="CENTER" prefWidth="400.0">

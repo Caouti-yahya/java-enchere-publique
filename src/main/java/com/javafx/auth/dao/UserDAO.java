@@ -254,7 +254,7 @@ public class UserDAO {
      * @return true si la création a réussi, false sinon
      */
     public boolean create(User user) {
-        String sql = "INSERT INTO users (name, email, password) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)";
         
         try (Connection conn = dbConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -262,6 +262,7 @@ public class UserDAO {
             stmt.setString(1, user.getName());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getPassword());
+            stmt.setString(4, user.getRole() != null ? user.getRole().name() : User.Role.USER.name());
             
             int rowsAffected = stmt.executeUpdate();
             

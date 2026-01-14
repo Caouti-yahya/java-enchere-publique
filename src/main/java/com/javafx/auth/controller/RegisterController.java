@@ -1,8 +1,11 @@
 package com.javafx.auth.controller;
 
 import com.javafx.auth.Main;
+import com.javafx.auth.model.User;
 import com.javafx.auth.service.AuthService;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -22,6 +25,9 @@ public class RegisterController {
     
     @FXML
     private PasswordField confirmPasswordField;
+    
+    @FXML
+    private ComboBox<String> roleComboBox;
     
     @FXML
     private Label messageLabel;
@@ -47,6 +53,10 @@ public class RegisterController {
         messageLabel.setText("");
         messageLabel.setVisible(false);
         messageLabel.setManaged(false);
+        
+        // Initialiser le ComboBox avec les rôles disponibles
+        roleComboBox.setItems(FXCollections.observableArrayList("USER", "ADMIN"));
+        roleComboBox.setValue("USER"); // Valeur par défaut
     }
 
     /**
@@ -72,6 +82,13 @@ public class RegisterController {
             return;
         }
 
+        // Validation du rôle
+        String selectedRole = roleComboBox.getValue();
+        if (selectedRole == null || selectedRole.isEmpty()) {
+            showMessage("Veuillez sélectionner un type de compte", true);
+            return;
+        }
+
         // Validation du format email
         if (!isValidEmail(email)) {
             showMessage("Format d'email invalide", true);
@@ -92,7 +109,16 @@ public class RegisterController {
 
         // Tentative d'inscription
         try {
-            var user = authService.register(name, email, password);
+            // Convertir le rôle string en enum
+            User.Role role;
+            try {
+                role = User.Role.valueOf(selectedRole);
+            } catch (IllegalArgumentException e) {
+                showMessage("Type de compte invalide", true);
+                return;
+            }
+            
+            var user = authService.register(name, email, password, role);
             
             if (user != null) {
                 showMessage("Inscription réussie ! Vous pouvez maintenant vous connecter.", false);
@@ -168,6 +194,7 @@ public class RegisterController {
         emailField.clear();
         passwordField.clear();
         confirmPasswordField.clear();
+        roleComboBox.setValue("USER");
     }
 }
 

@@ -26,6 +26,19 @@ public class AuthService {
      * @throws IllegalArgumentException si l'email existe déjà
      */
     public User register(String name, String email, String password) throws IllegalArgumentException {
+        return register(name, email, password, User.Role.USER);
+    }
+
+    /**
+     * Inscrit un nouvel utilisateur avec un rôle spécifique
+     * @param name Le nom de l'utilisateur
+     * @param email L'email de l'utilisateur
+     * @param password Le mot de passe en clair (sera hashé)
+     * @param role Le rôle de l'utilisateur (USER, ADMIN, MODERATOR)
+     * @return User créé si succès, null si échec
+     * @throws IllegalArgumentException si l'email existe déjà
+     */
+    public User register(String name, String email, String password, User.Role role) throws IllegalArgumentException {
         // Vérifier si l'email existe déjà
         if (userDAO.emailExists(email)) {
             throw new IllegalArgumentException("Cet email est déjà utilisé");
@@ -36,6 +49,7 @@ public class AuthService {
 
         // Créer l'utilisateur
         User user = new User(name, email, hashedPassword);
+        user.setRole(role != null ? role : User.Role.USER);
         
         if (userDAO.create(user)) {
             return user;
