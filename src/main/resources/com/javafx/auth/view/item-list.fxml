@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="dashboard-container" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.auth.controller.ItemListController">
+   <children>
+      <!-- En-tête -->
+      <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="12">
+         <padding>
+            <Insets bottom="12.0" left="20.0" right="20.0" top="12.0" />
+         </padding>
+         <children>
+            <Label fx:id="titleLabel" text="📦 Mes Items" styleClass="dashboard-title" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="addItemButton" onAction="#handleAddItem" text="➕ Ajouter un item" styleClass="success" />
+            <Button fx:id="backButton" onAction="#handleBack" text="⬅️ Retour" styleClass="secondary" />
+         </children>
+      </HBox>
+      
+      <Separator />
+      
+      <!-- Grille des items -->
+      <ScrollPane VBox.vgrow="ALWAYS" fitToWidth="true" style="-fx-padding: 12px;">
+         <content>
+            <GridPane fx:id="itemsGrid" hgap="15" vgap="15" style="-fx-padding: 8px;">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+               </columnConstraints>
+            </GridPane>
+         </content>
+      </ScrollPane>
+   </children>
+</VBox>

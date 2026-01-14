@@ -1,0 +1,19 @@
+# Ignorer les fichiers non nécessaires pour Docker
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+*.log
+.DS_Store
+Thumbs.db
+README.md
+
+
+

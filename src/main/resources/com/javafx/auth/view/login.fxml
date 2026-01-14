@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" spacing="25" styleClass="login-container" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.auth.controller.LoginController">
+   <padding>
+      <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+   </padding>
+   <children>
+      <!-- Carte de formulaire -->
+      <VBox styleClass="form-card" alignment="CENTER" spacing="20">
+         <padding>
+            <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+         </padding>
+         <children>
+            <Label text="🔐 Connexion" styleClass="title">
+               <VBox.margin>
+                  <Insets bottom="10.0" />
+               </VBox.margin>
+            </Label>
+            
+            <Label text="Connectez-vous à votre compte" styleClass="subtitle">
+               <VBox.margin>
+                  <Insets bottom="30.0" />
+               </VBox.margin>
+            </Label>
+            
+            <VBox spacing="15" alignment="CENTER" prefWidth="350.0">
+               <children>
+                  <TextField fx:id="emailField" promptText="Email" prefWidth="350.0" />
+                  
+                  <PasswordField fx:id="passwordField" promptText="Mot de passe" prefWidth="350.0" />
+                  
+                  <Label fx:id="messageLabel" wrapText="true" maxWidth="350.0" styleClass="error" visible="false" managed="false" />
+                  
+                  <VBox spacing="10" alignment="CENTER" prefWidth="350.0">
+                     <VBox.margin>
+                        <Insets top="10.0" />
+                     </VBox.margin>
+                     <children>
+                        <Button fx:id="loginButton" onAction="#handleLogin" text="Se connecter" prefWidth="350.0" defaultButton="true" />
+                        <Button fx:id="registerButton" onAction="#handleRegister" text="Créer un compte" styleClass="secondary" prefWidth="350.0" />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
+         </children>
+      </VBox>
+   </children>
+</VBox>

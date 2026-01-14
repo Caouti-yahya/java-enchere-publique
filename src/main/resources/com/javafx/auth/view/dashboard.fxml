@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="dashboard-container" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.auth.controller.DashboardController">
+   <children>
+      <!-- En-tête -->
+      <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="12">
+         <padding>
+            <Insets bottom="12.0" left="20.0" right="20.0" top="12.0" />
+         </padding>
+         <children>
+            <Label fx:id="welcomeLabel" text="Bienvenue !" styleClass="dashboard-title" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="notificationsButton" onAction="#handleNotifications" text="🔔 Notifications" />
+            <Button fx:id="walletButton" onAction="#handleWallet" text="💰 Wallet" />
+            <Button fx:id="addItemButton" onAction="#handleAddItem" text="➕ Ajouter un item" />
+            <Button fx:id="myItemsButton" onAction="#handleMyItems" text="📦 Mes items" />
+            <Button fx:id="logoutButton" onAction="#handleLogout" text="🚪 Déconnexion" styleClass="secondary" />
+         </children>
+      </HBox>
+      
+      <Separator />
+      
+      <!-- Barre de recherche -->
+      <HBox alignment="CENTER_LEFT" spacing="12" styleClass="search-container">
+         <padding>
+            <Insets bottom="12.0" left="16.0" right="16.0" top="12.0" />
+         </padding>
+         <children>
+            <Label text="🔍 Rechercher:" style="-fx-font-weight: 600; -fx-font-size: 14px; -fx-text-fill: #111827;" />
+            <TextField fx:id="searchField" promptText="Entrez un mot-clé (titre, description)..." HBox.hgrow="ALWAYS" />
+            <Button fx:id="searchButton" onAction="#handleSearch" text="Rechercher" defaultButton="true" />
+         </children>
+      </HBox>
+      
+      <Separator />
+      
+      <!-- Grille des items -->
+      <ScrollPane VBox.vgrow="ALWAYS" fitToWidth="true" style="-fx-padding: 12px;">
+         <content>
+            <GridPane fx:id="itemsGrid" hgap="15" vgap="15" style="-fx-padding: 8px;">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+                  <ColumnConstraints minWidth="200.0" prefWidth="200.0" />
+               </columnConstraints>
+            </GridPane>
+         </content>
+      </ScrollPane>
+   </children>
+</VBox>

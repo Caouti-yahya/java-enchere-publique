@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="dashboard-container" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.auth.controller.ItemDetailController">
+   <children>
+      <!-- En-tête -->
+      <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="12">
+         <padding>
+            <Insets bottom="12.0" left="20.0" right="20.0" top="12.0" />
+         </padding>
+         <children>
+            <Button fx:id="backButton" onAction="#handleBack" text="⬅️ Retour" styleClass="secondary" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="walletBalanceLabel" text="Solde: 0.00 DH" style="-fx-font-size: 14px; -fx-text-fill: #6B7280;" />
+         </children>
+      </HBox>
+      
+      <Separator />
+      
+      <!-- Contenu principal -->
+      <ScrollPane VBox.vgrow="ALWAYS" fitToWidth="true">
+         <content>
+            <VBox spacing="12" style="-fx-padding: 16px;">
+               <!-- Titre -->
+               <Label fx:id="titleLabel" styleClass="title" />
+               
+               <!-- Image et informations principales -->
+               <HBox spacing="20" alignment="TOP_LEFT">
+                  <children>
+                     <!-- Image -->
+                     <VBox spacing="8">
+                        <ImageView fx:id="itemImageView" fitWidth="280.0" fitHeight="280.0" preserveRatio="true" />
+                     </VBox>
+                     
+                     <!-- Informations -->
+                     <VBox spacing="10" prefWidth="350.0">
+                        <children>
+                           <Label fx:id="statusLabel" style="-fx-font-size: 16px; -fx-font-weight: 600;" />
+                           <Label fx:id="timeRemainingLabel" style="-fx-font-size: 14px; -fx-font-weight: 600;" />
+                           <Separator />
+                           <Label fx:id="startPriceLabel" style="-fx-font-size: 13px;" />
+                           <Label fx:id="currentBidLabel" style="-fx-font-size: 15px; -fx-font-weight: 600; -fx-text-fill: #10B981;" />
+                           <Label fx:id="minBidLabel" style="-fx-font-size: 12px; -fx-text-fill: #6B7280;" />
+                           <Separator />
+                           <Label fx:id="sellerLabel" style="-fx-font-size: 13px;" />
+                           <Label fx:id="categoryLabel" style="-fx-font-size: 13px;" />
+                           
+                           <!-- Formulaire d'enchère -->
+                           <VBox spacing="8" style="-fx-padding: 12px; -fx-background-color: #F9FAFB; -fx-border-color: #E5E7EB; -fx-border-width: 1px; -fx-border-radius: 4px;">
+                              <children>
+                                 <Label text="Placer une enchère" style="-fx-font-weight: 600; -fx-font-size: 14px;" />
+                                 <TextField fx:id="bidAmountField" promptText="Montant de l'enchère" />
+                                 <CheckBox fx:id="proxyBidCheckBox" text="Enchère proxy (enchérir automatiquement jusqu'à un maximum)" />
+                                 <TextField fx:id="proxyMaxAmountField" promptText="Montant maximum (proxy)" disable="true" />
+                                 <Button fx:id="placeBidButton" onAction="#handlePlaceBid" text="💰 Placer l'enchère" styleClass="success" />
+                              </children>
+                           </VBox>
+                           
+                           <Button fx:id="addToWatchlistButton" onAction="#handleWatchlist" text="➕ Ajouter à la watchlist" styleClass="secondary" />
+                        </children>
+                     </VBox>
+                  </children>
+               </HBox>
+               
+               <Separator />
+               
+               <!-- Description -->
+               <VBox spacing="6">
+                  <Label text="Description" style="-fx-font-weight: 600; -fx-font-size: 14px;" />
+                  <Label fx:id="descriptionLabel" wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #374151;" />
+               </VBox>
+               
+               <Separator />
+               
+               <!-- Historique des enchères -->
+               <VBox spacing="6">
+                  <Label text="Historique des enchères" style="-fx-font-weight: 600; -fx-font-size: 14px;" />
+                  <VBox fx:id="bidsHistoryBox" spacing="8" />
+               </VBox>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </children>
+</VBox>
+

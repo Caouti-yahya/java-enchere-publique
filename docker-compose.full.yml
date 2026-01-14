@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: javafx-postgres
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - javafx-network
+
+  # Application JavaFX
+  javafx-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: javafx-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=authdb
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+    volumes:
+      # Pour X11 forwarding (Linux)
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Pour partager le dossier home pour les préférences
+      - javafx_home:/home/appuser
+    networks:
+      - javafx-network
+    stdin_open: true
+    tty: true
+    # Note: Sur Windows/Mac, utiliser VNC ou exécuter localement avec mvn javafx:run
+    # Sur Linux: xhost +local:docker avant de lancer
+
+volumes:
+  postgres_data:
+  javafx_home:
+
+networks:
+  javafx-network:
+    driver: bridge
