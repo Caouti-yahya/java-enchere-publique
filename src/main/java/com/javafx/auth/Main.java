@@ -403,11 +403,12 @@ public class Main extends Application {
             Parent root = loader.load();
 
             ItemDetailController controller = loader.getController();
-            controller.setMainApp(this, user, item);
-            // Pass the initialized BiddingService to the controller
+            // Pass the initialized BiddingService to the controller FIRST
+            // before setMainApp() which calls methods that need biddingService
             if (biddingService != null) {
                 controller.setBiddingService(biddingService);
             }
+            controller.setMainApp(this, user, item);
 
             Scene scene = new Scene(root, 1200, 800);
             

@@ -256,6 +256,12 @@ public class ItemDetailController {
     private void loadBidsHistory() {
         bidsHistoryBox.getChildren().clear();
         
+        if (biddingService == null) {
+            Label errorLabel = new Label("Service d'enchères non disponible");
+            bidsHistoryBox.getChildren().add(errorLabel);
+            return;
+        }
+        
         List<Bid> bids = biddingService.getBidsForItem(currentItem.getId());
         bidsList.clear();
         bidsList.addAll(bids);
