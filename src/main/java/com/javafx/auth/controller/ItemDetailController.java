@@ -388,11 +388,20 @@ public class ItemDetailController {
      * Met à jour le bouton watchlist
      */
     private void updateWatchlistButton() {
-        boolean inWatchlist = watchlistService.isInWatchlist(currentUser.getId(), currentItem.getId());
-        if (inWatchlist) {
-            addToWatchlistButton.setText("➖ Retirer de la watchlist");
-        } else {
-            addToWatchlistButton.setText("➕ Ajouter à la watchlist");
+        try {
+            boolean inWatchlist = watchlistService.isInWatchlist(currentUser.getId(), currentItem.getId());
+            if (inWatchlist) {
+                addToWatchlistButton.setText("➖ Retirer de la watchlist");
+            } else {
+                addToWatchlistButton.setText("➕ Ajouter à la watchlist");
+            }
+        } catch (Exception e) {
+            // If watchlist table doesn't exist, hide the button
+            System.err.println("Erreur lors de la vérification de la watchlist: " + e.getMessage());
+            if (addToWatchlistButton != null) {
+                addToWatchlistButton.setVisible(false);
+                addToWatchlistButton.setManaged(false);
+            }
         }
     }
 
@@ -496,18 +505,26 @@ public class ItemDetailController {
             return;
         }
         
-        boolean inWatchlist = watchlistService.isInWatchlist(currentUser.getId(), currentItem.getId());
-        
-        if (inWatchlist) {
-            if (watchlistService.removeFromWatchlist(currentUser.getId(), currentItem.getId())) {
-                showAlert(Alert.AlertType.INFORMATION, "Succès", "Item retiré de la watchlist");
-                updateWatchlistButton();
+        try {
+            boolean inWatchlist = watchlistService.isInWatchlist(currentUser.getId(), currentItem.getId());
+            
+            if (inWatchlist) {
+                if (watchlistService.removeFromWatchlist(currentUser.getId(), currentItem.getId())) {
+                    showAlert(Alert.AlertType.INFORMATION, "Succès", "Item retiré de la watchlist");
+                    updateWatchlistButton();
+                }
+            } else {
+                if (watchlistService.addToWatchlist(currentUser.getId(), currentItem.getId())) {
+                    showAlert(Alert.AlertType.INFORMATION, "Succès", "Item ajouté à la watchlist");
+                    updateWatchlistButton();
+                }
             }
-        } else {
-            if (watchlistService.addToWatchlist(currentUser.getId(), currentItem.getId())) {
-                showAlert(Alert.AlertType.INFORMATION, "Succès", "Item ajouté à la watchlist");
-                updateWatchlistButton();
-            }
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Erreur", 
+                "Impossible d'accéder à la watchlist. La table 'watchlists' n'existe peut-être pas dans la base de données.\n\n" +
+                "Veuillez exécuter le script SQL: sql/create_watchlists_table.sql");
+            System.err.println("Erreur watchlist: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
