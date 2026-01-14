@@ -388,6 +388,16 @@ public class ItemDetailController {
      * Met à jour le bouton watchlist
      */
     private void updateWatchlistButton() {
+        // Check if table exists first
+        if (!watchlistService.tableExists()) {
+            // Hide button if table doesn't exist
+            if (addToWatchlistButton != null) {
+                addToWatchlistButton.setVisible(false);
+                addToWatchlistButton.setManaged(false);
+            }
+            return;
+        }
+        
         try {
             boolean inWatchlist = watchlistService.isInWatchlist(currentUser.getId(), currentItem.getId());
             if (inWatchlist) {
@@ -395,12 +405,13 @@ public class ItemDetailController {
             } else {
                 addToWatchlistButton.setText("➕ Ajouter à la watchlist");
             }
-        } catch (Exception e) {
-            // If watchlist table doesn't exist, hide the button silently
-            // Only log if it's not a "table doesn't exist" error
-            if (!e.getMessage().contains("does not exist") && !e.getMessage().contains("relation")) {
-                System.err.println("Erreur lors de la vérification de la watchlist: " + e.getMessage());
+            // Make sure button is visible if table exists
+            if (addToWatchlistButton != null) {
+                addToWatchlistButton.setVisible(true);
+                addToWatchlistButton.setManaged(true);
             }
+        } catch (Exception e) {
+            // Hide button on any error
             if (addToWatchlistButton != null) {
                 addToWatchlistButton.setVisible(false);
                 addToWatchlistButton.setManaged(false);

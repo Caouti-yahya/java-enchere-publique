@@ -42,5 +42,12 @@ public class WatchlistService {
     public List<Item> getWatchlistItems(Integer userId) {
         return watchlistDAO.getWatchlistItems(userId);
     }
+    
+    /**
+     * Vérifie si la table watchlists existe dans la base de données
+     */
+    public boolean tableExists() {
+        return watchlistDAO.tableExists();
+    }
 }
 

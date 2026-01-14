@@ -16,6 +16,30 @@ public class WatchlistDAO {
     public WatchlistDAO() {
         this.dbConnection = DatabaseConnection.getInstance();
     }
+    
+    /**
+     * Checks if the watchlists table exists in the database
+     */
+    public boolean tableExists() {
+        String sql = "SELECT EXISTS (" +
+                     "SELECT FROM information_schema.tables " +
+                     "WHERE table_schema = 'public' " +
+                     "AND table_name = 'watchlists'" +
+                     ")";
+        
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            if (rs.next()) {
+                return rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            // If we can't check, assume table doesn't exist
+            return false;
+        }
+        return false;
+    }
 
     /**
      * Ajoute un item à la watchlist d'un utilisateur
@@ -73,9 +97,15 @@ public class WatchlistDAO {
             
             return rs.next();
         } catch (SQLException e) {
-            // Re-throw as RuntimeException so controller can handle it
-            // Don't log "table doesn't exist" errors - controller will handle gracefully
-            throw new RuntimeException("Watchlist table not available: " + e.getMessage(), e);
+            // If table doesn't exist, return false silently (table will be created later)
+            String errorMsg = e.getMessage();
+            if (errorMsg != null && (errorMsg.contains("does not exist") || errorMsg.contains("relation"))) {
+                return false; // Table doesn't exist, so item is not in watchlist
+            }
+            // For other errors, log and return false
+            System.err.println("Erreur lors de la vérification de la watchlist: " + errorMsg);
+            e.printStackTrace();
+            return false;
         }
     }
 
