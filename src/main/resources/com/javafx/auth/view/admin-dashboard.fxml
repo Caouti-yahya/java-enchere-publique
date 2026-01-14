@@ -83,6 +83,37 @@
                   </VBox>
                </content>
             </Tab>
+            
+            <!-- Onglet Gestion des produits/items -->
+            <Tab text="📦 Produits">
+               <content>
+                  <VBox spacing="10">
+                     <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                     </padding>
+                     <children>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                           <Label text="🔍 Rechercher:" style="-fx-font-weight: 600; -fx-font-size: 14px;" />
+                           <TextField fx:id="itemSearchField" promptText="Rechercher par titre ou ID..." HBox.hgrow="ALWAYS" />
+                           <Button fx:id="itemSearchButton" onAction="#handleItemSearch" text="Rechercher" />
+                           <Button fx:id="refreshItemsButton" onAction="#loadItems" text="🔄 Actualiser" />
+                        </HBox>
+                        <TableView fx:id="itemsTable" VBox.vgrow="ALWAYS">
+                           <columns>
+                              <TableColumn fx:id="itemIdColumn" text="ID" prefWidth="50" />
+                              <TableColumn fx:id="itemTitleColumn" text="Titre" prefWidth="200" />
+                              <TableColumn fx:id="itemSellerColumn" text="Vendeur" prefWidth="150" />
+                              <TableColumn fx:id="itemPriceColumn" text="Prix" prefWidth="100" />
+                              <TableColumn fx:id="itemStatusColumn" text="Statut" prefWidth="100" />
+                              <TableColumn fx:id="itemBidsCountColumn" text="Enchères" prefWidth="80" />
+                              <TableColumn fx:id="itemCreatedColumn" text="Créé le" prefWidth="180" />
+                              <TableColumn fx:id="itemActionsColumn" text="Actions" prefWidth="150" />
+                           </columns>
+                        </TableView>
+                     </children>
+                  </VBox>
+               </content>
+            </Tab>
          </tabs>
       </TabPane>
    </children>

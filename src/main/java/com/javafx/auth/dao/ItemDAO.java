@@ -312,6 +312,29 @@ public class ItemDAO {
     }
 
     /**
+     * Supprime un item de la base de données (méthode admin - sans vérification de vendeur)
+     * @param id L'ID de l'item à supprimer
+     * @return true si la suppression a réussi, false sinon
+     */
+    public boolean deleteByAdmin(Integer id) {
+        String sql = "DELETE FROM items WHERE id = ?";
+
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, id);
+
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la suppression de l'item par admin: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    /**
      * Mappe un ResultSet vers un objet Item (sans catégorie)
      */
     private Item mapResultSetToItem(ResultSet rs) throws SQLException {

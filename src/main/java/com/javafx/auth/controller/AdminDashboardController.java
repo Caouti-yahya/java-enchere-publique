@@ -104,6 +104,43 @@ public class AdminDashboardController {
     @FXML
     private TableColumn<BidTableRow, Void> bidActionsColumn;
     
+    // Item management
+    @FXML
+    private TextField itemSearchField;
+    
+    @FXML
+    private Button itemSearchButton;
+    
+    @FXML
+    private Button refreshItemsButton;
+    
+    @FXML
+    private TableView<ItemTableRow> itemsTable;
+    
+    @FXML
+    private TableColumn<ItemTableRow, Integer> itemIdColumn;
+    
+    @FXML
+    private TableColumn<ItemTableRow, String> itemTitleColumn;
+    
+    @FXML
+    private TableColumn<ItemTableRow, String> itemSellerColumn;
+    
+    @FXML
+    private TableColumn<ItemTableRow, String> itemPriceColumn;
+    
+    @FXML
+    private TableColumn<ItemTableRow, String> itemStatusColumn;
+    
+    @FXML
+    private TableColumn<ItemTableRow, String> itemBidsCountColumn;
+    
+    @FXML
+    private TableColumn<ItemTableRow, String> itemCreatedColumn;
+    
+    @FXML
+    private TableColumn<ItemTableRow, Void> itemActionsColumn;
+    
     private AdminService adminService;
     private ItemService itemService;
     private UserDAO userDAO;
@@ -111,6 +148,7 @@ public class AdminDashboardController {
     private User currentAdmin;
     private ObservableList<User> usersList;
     private ObservableList<BidTableRow> bidsList;
+    private ObservableList<ItemTableRow> itemsList;
     
     // Helper class for bid table rows
     public static class BidTableRow {
@@ -138,18 +176,57 @@ public class AdminDashboardController {
         }
     }
     
+    // Helper class for item table rows
+    public static class ItemTableRow {
+        private Item item;
+        private String sellerName;
+        private int bidsCount;
+        
+        public ItemTableRow(Item item, String sellerName, int bidsCount) {
+            this.item = item;
+            this.sellerName = sellerName;
+            this.bidsCount = bidsCount;
+        }
+        
+        public Item getItem() { return item; }
+        public String getSellerName() { return sellerName; }
+        public Integer getId() { return item.getId(); }
+        public String getTitle() { return item.getTitle(); }
+        public String getPrice() {
+            if (item.getPrice() != null) {
+                return String.format("%.2f DH", item.getPrice());
+            }
+            return "N/A";
+        }
+        public String getStatus() {
+            if (item.getAuctionStatus() != null) {
+                return item.getAuctionStatus().name();
+            }
+            return "N/A";
+        }
+        public String getBidsCount() { return String.valueOf(bidsCount); }
+        public String getCreated() {
+            if (item.getCreatedAt() != null) {
+                return item.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+            }
+            return "";
+        }
+    }
+    
     public AdminDashboardController() {
         this.adminService = new AdminService();
         this.itemService = new ItemService();
         this.userDAO = new UserDAO();
         this.usersList = FXCollections.observableArrayList();
         this.bidsList = FXCollections.observableArrayList();
+        this.itemsList = FXCollections.observableArrayList();
     }
     
     @FXML
     private void initialize() {
         setupUsersTable();
         setupBidsTable();
+        setupItemsTable();
     }
     
     /**
@@ -287,6 +364,53 @@ public class AdminDashboardController {
     }
     
     /**
+     * Configure la table des items
+     */
+    private void setupItemsTable() {
+        itemIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        itemTitleColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
+        itemSellerColumn.setCellValueFactory(new PropertyValueFactory<>("sellerName"));
+        itemPriceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
+        itemStatusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
+        itemBidsCountColumn.setCellValueFactory(new PropertyValueFactory<>("bidsCount"));
+        itemCreatedColumn.setCellValueFactory(new PropertyValueFactory<>("created"));
+        
+        // Actions column
+        itemActionsColumn.setCellFactory(new Callback<TableColumn<ItemTableRow, Void>, TableCell<ItemTableRow, Void>>() {
+            @Override
+            public TableCell<ItemTableRow, Void> call(TableColumn<ItemTableRow, Void> param) {
+                return new TableCell<ItemTableRow, Void>() {
+                    private final Button deleteBtn = new Button("Supprimer");
+                    private final HBox hbox = new HBox(5);
+                    
+                    {
+                        deleteBtn.setStyle("-fx-background-color: #DC2626; -fx-text-fill: white;");
+                        hbox.setAlignment(javafx.geometry.Pos.CENTER);
+                        hbox.getChildren().add(deleteBtn);
+                        
+                        deleteBtn.setOnAction(e -> {
+                            ItemTableRow row = getTableView().getItems().get(getIndex());
+                            handleDeleteItem(row.getItem());
+                        });
+                    }
+                    
+                    @Override
+                    protected void updateItem(Void item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty) {
+                            setGraphic(null);
+                        } else {
+                            setGraphic(hbox);
+                        }
+                    }
+                };
+            }
+        });
+        
+        itemsTable.setItems(itemsList);
+    }
+    
+    /**
      * Initialise le controller avec l'application principale et l'admin
      */
     public void setMainApp(Main mainApp, User admin) {
@@ -299,6 +423,7 @@ public class AdminDashboardController {
         
         loadUsers();
         loadBids();
+        loadItems();
     }
     
     /**
@@ -326,6 +451,28 @@ public class AdminDashboardController {
             String bidderName = bidder != null ? bidder.getName() : "User #" + bid.getBidderId();
             
             bidsList.add(new BidTableRow(bid, itemTitle, bidderName));
+        }
+    }
+    
+    /**
+     * Charge tous les items
+     */
+    @FXML
+    public void loadItems() {
+        itemsList.clear();
+        List<Item> items = adminService.getAllItems();
+        
+        for (Item item : items) {
+            User seller = userDAO.findById(item.getSellerId());
+            String sellerName = seller != null ? seller.getName() : "User #" + item.getSellerId();
+            
+            // Compter les enchères actives
+            List<Bid> itemBids = adminService.getBidsByItemId(item.getId());
+            int activeBidsCount = (int) itemBids.stream()
+                .filter(b -> b.getStatus() == Bid.BidStatus.ACTIVE || b.getStatus() == Bid.BidStatus.WINNING)
+                .count();
+            
+            itemsList.add(new ItemTableRow(item, sellerName, activeBidsCount));
         }
     }
     
@@ -382,6 +529,38 @@ public class AdminDashboardController {
                 }
             });
         }
+    }
+    
+    /**
+     * Recherche d'items
+     */
+    @FXML
+    private void handleItemSearch() {
+        String keyword = itemSearchField.getText().trim().toLowerCase();
+        if (keyword.isEmpty()) {
+            loadItems();
+            return;
+        }
+        
+        itemsList.clear();
+        adminService.getAllItems().stream()
+            .filter(item -> {
+                try {
+                    Integer itemId = Integer.parseInt(keyword);
+                    return item.getId().equals(itemId);
+                } catch (NumberFormatException e) {
+                    return item.getTitle().toLowerCase().contains(keyword);
+                }
+            })
+            .forEach(item -> {
+                User seller = userDAO.findById(item.getSellerId());
+                String sellerName = seller != null ? seller.getName() : "User #" + item.getSellerId();
+                List<Bid> itemBids = adminService.getBidsByItemId(item.getId());
+                int activeBidsCount = (int) itemBids.stream()
+                    .filter(b -> b.getStatus() == Bid.BidStatus.ACTIVE || b.getStatus() == Bid.BidStatus.WINNING)
+                    .count();
+                itemsList.add(new ItemTableRow(item, sellerName, activeBidsCount));
+            });
     }
     
     /**
@@ -490,8 +669,43 @@ public class AdminDashboardController {
             if (adminService.cancelBid(bid.getId(), currentAdmin.getId())) {
                 showAlert("Succès", "Enchère annulée avec succès. L'utilisateur a été notifié.", Alert.AlertType.INFORMATION);
                 loadBids();
+                loadItems(); // Refresh items to update bid counts
             } else {
                 showAlert("Erreur", "Impossible d'annuler l'enchère", Alert.AlertType.ERROR);
+            }
+        }
+    }
+    
+    /**
+     * Supprime un item
+     */
+    private void handleDeleteItem(Item item) {
+        // Compter les enchères actives
+        List<Bid> activeBids = adminService.getBidsByItemId(item.getId()).stream()
+            .filter(b -> b.getStatus() == Bid.BidStatus.ACTIVE || b.getStatus() == Bid.BidStatus.WINNING)
+            .collect(java.util.stream.Collectors.toList());
+        
+        String message = "Êtes-vous sûr de vouloir supprimer cet item ?\n";
+        if (!activeBids.isEmpty()) {
+            message += "Attention: " + activeBids.size() + " enchère(s) active(s) seront annulées et remboursées.\n";
+            message += "Tous les enchérisseurs et le vendeur seront notifiés.";
+        } else {
+            message += "Le vendeur sera notifié.";
+        }
+        
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirmation de suppression");
+        alert.setHeaderText("Supprimer l'item: " + item.getTitle());
+        alert.setContentText(message);
+        
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            if (adminService.deleteItem(item.getId(), currentAdmin.getId())) {
+                showAlert("Succès", "Item supprimé avec succès. Tous les utilisateurs concernés ont été notifiés et remboursés.", Alert.AlertType.INFORMATION);
+                loadItems();
+                loadBids(); // Refresh bids as some may have been cancelled
+            } else {
+                showAlert("Erreur", "Impossible de supprimer l'item", Alert.AlertType.ERROR);
             }
         }
     }

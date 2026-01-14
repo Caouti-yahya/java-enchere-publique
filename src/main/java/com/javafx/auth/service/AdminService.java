@@ -157,4 +157,67 @@ public class AdminService {
     public List<Bid> getBidsByItemId(Integer itemId) {
         return bidDAO.findByItemId(itemId);
     }
+
+    /**
+     * Récupère tous les items
+     */
+    public List<Item> getAllItems() {
+        return itemDAO.findAll();
+    }
+
+    /**
+     * Supprime un item et rembourse tous les enchérisseurs
+     * @param itemId ID de l'item à supprimer
+     * @param adminId ID de l'admin qui supprime
+     * @return true si la suppression a réussi
+     */
+    public boolean deleteItem(Integer itemId, Integer adminId) {
+        Item item = itemDAO.findById(itemId);
+        if (item == null) {
+            return false;
+        }
+
+        String itemTitle = item.getTitle();
+
+        // Récupérer toutes les enchères actives sur cet item
+        List<Bid> activeBids = bidDAO.findByItemId(itemId).stream()
+            .filter(b -> b.getStatus() == Bid.BidStatus.ACTIVE || b.getStatus() == Bid.BidStatus.WINNING)
+            .collect(java.util.stream.Collectors.toList());
+
+        // Rembourser tous les enchérisseurs
+        for (Bid bid : activeBids) {
+            BigDecimal refundAmount = bid.getAmount();
+            if (bid.isProxyBid() && bid.getProxyMaxAmount() != null) {
+                refundAmount = bid.getProxyMaxAmount();
+            }
+
+            // Rembourser le solde verrouillé
+            walletService.unlockAndRefundBid(bid.getBidderId(), refundAmount, itemId, bid.getId());
+
+            // Marquer l'enchère comme remboursée
+            bidDAO.updateStatus(bid.getId(), Bid.BidStatus.REFUNDED);
+
+            // Notifier l'utilisateur
+            notificationService.notifyBidCancelled(
+                bid.getBidderId(),
+                itemId,
+                itemTitle,
+                "L'item a été supprimé par un administrateur. Votre enchère a été remboursée."
+            );
+        }
+
+        // Notifier le vendeur si l'item avait des enchères
+        if (!activeBids.isEmpty()) {
+            notificationService.createNotification(
+                item.getSellerId(),
+                com.javafx.auth.model.Notification.NotificationType.AUCTION_LOST,
+                "Item supprimé",
+                "Votre item '" + itemTitle + "' a été supprimé par un administrateur.",
+                itemId
+            );
+        }
+
+        // Supprimer l'item (les enchères seront supprimées en cascade)
+        return itemDAO.deleteByAdmin(itemId);
+    }
 }
