@@ -32,10 +32,10 @@ public class WatchlistDAO {
             
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.err.println("Erreur lors de l'ajout à la watchlist: " + e.getMessage());
-            e.printStackTrace();
+            // Re-throw as RuntimeException so controller can handle it
+            // Don't log "table doesn't exist" errors - controller will handle gracefully
+            throw new RuntimeException("Erreur lors de l'ajout à la watchlist: " + e.getMessage(), e);
         }
-        return false;
     }
 
     /**
@@ -52,10 +52,10 @@ public class WatchlistDAO {
             
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la suppression de la watchlist: " + e.getMessage());
-            e.printStackTrace();
+            // Re-throw as RuntimeException so controller can handle it
+            // Don't log "table doesn't exist" errors - controller will handle gracefully
+            throw new RuntimeException("Erreur lors de la suppression de la watchlist: " + e.getMessage(), e);
         }
-        return false;
     }
 
     /**
@@ -73,10 +73,10 @@ public class WatchlistDAO {
             
             return rs.next();
         } catch (SQLException e) {
-            System.err.println("Erreur lors de la vérification de la watchlist: " + e.getMessage());
-            e.printStackTrace();
+            // Re-throw as RuntimeException so controller can handle it
+            // Don't log "table doesn't exist" errors - controller will handle gracefully
+            throw new RuntimeException("Watchlist table not available: " + e.getMessage(), e);
         }
-        return false;
     }
 
     /**

@@ -396,8 +396,11 @@ public class ItemDetailController {
                 addToWatchlistButton.setText("➕ Ajouter à la watchlist");
             }
         } catch (Exception e) {
-            // If watchlist table doesn't exist, hide the button
-            System.err.println("Erreur lors de la vérification de la watchlist: " + e.getMessage());
+            // If watchlist table doesn't exist, hide the button silently
+            // Only log if it's not a "table doesn't exist" error
+            if (!e.getMessage().contains("does not exist") && !e.getMessage().contains("relation")) {
+                System.err.println("Erreur lors de la vérification de la watchlist: " + e.getMessage());
+            }
             if (addToWatchlistButton != null) {
                 addToWatchlistButton.setVisible(false);
                 addToWatchlistButton.setManaged(false);
