@@ -287,7 +287,12 @@ public class DashboardController {
     @FXML
     private void handleMyItems() {
         if (mainApp != null && currentUser != null) {
-            mainApp.showMyItemsScene(currentUser);
+            // Obtenir le stage actuel depuis la scène du bouton
+            javafx.stage.Stage currentStage = null;
+            if (myItemsButton != null && myItemsButton.getScene() != null) {
+                currentStage = (javafx.stage.Stage) myItemsButton.getScene().getWindow();
+            }
+            mainApp.showMyItemsScene(currentUser, currentStage);
         }
     }
 
@@ -297,7 +302,12 @@ public class DashboardController {
     @FXML
     private void handleNotifications() {
         if (mainApp != null && currentUser != null) {
-            mainApp.showNotificationsScene(currentUser);
+            // Obtenir le stage actuel depuis la scène du bouton
+            javafx.stage.Stage currentStage = null;
+            if (notificationsButton != null && notificationsButton.getScene() != null) {
+                currentStage = (javafx.stage.Stage) notificationsButton.getScene().getWindow();
+            }
+            mainApp.showNotificationsScene(currentUser, currentStage);
         }
     }
 
@@ -307,7 +317,12 @@ public class DashboardController {
     @FXML
     private void handleWallet() {
         if (mainApp != null && currentUser != null) {
-            mainApp.showWalletScene(currentUser);
+            // Obtenir le stage actuel depuis la scène du bouton
+            javafx.stage.Stage currentStage = null;
+            if (walletButton != null && walletButton.getScene() != null) {
+                currentStage = (javafx.stage.Stage) walletButton.getScene().getWindow();
+            }
+            mainApp.showWalletScene(currentUser, currentStage);
         }
     }
 
@@ -326,8 +341,13 @@ public class DashboardController {
      */
     private void handleItemClick(Item item) {
         if (mainApp != null) {
+            // Obtenir le stage actuel depuis la scène (utiliser n'importe quel nœud disponible)
+            javafx.stage.Stage currentStage = null;
+            if (itemsGrid != null && itemsGrid.getScene() != null) {
+                currentStage = (javafx.stage.Stage) itemsGrid.getScene().getWindow();
+            }
             // Toujours afficher les détails, mais permettre l'édition si c'est l'item de l'utilisateur
-            mainApp.showItemDetailScene(item, currentUser);
+            mainApp.showItemDetailScene(item, currentUser, currentStage);
         }
     }
 

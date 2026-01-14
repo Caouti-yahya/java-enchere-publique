@@ -500,7 +500,12 @@ public class ItemDetailController {
             countdownTimer.stop();
         }
         if (mainApp != null && currentUser != null) {
-            mainApp.showDashboardScene(currentUser);
+            // Obtenir le stage actuel depuis la scène du bouton
+            javafx.stage.Stage currentStage = null;
+            if (backButton != null && backButton.getScene() != null) {
+                currentStage = (javafx.stage.Stage) backButton.getScene().getWindow();
+            }
+            mainApp.showDashboardScene(currentUser, currentStage);
         }
     }
 

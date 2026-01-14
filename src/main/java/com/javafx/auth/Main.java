@@ -205,10 +205,20 @@ public class Main extends Application {
     }
     
     /**
-     * Affiche l'écran dashboard (liste des items) sur un stage spécifique
+     * Affiche l'écran dashboard (liste des items)
+     * @param user L'utilisateur
+     * @param currentStage Le stage actuel (optionnel, sera déterminé si null)
+     */
+    public void showDashboardScene(User user, Stage currentStage) {
+        Stage stage = currentStage != null ? currentStage : getStageForUser(user);
+        showDashboardSceneOnStage(user, stage);
+    }
+    
+    /**
+     * Affiche l'écran dashboard (surcharge pour compatibilité)
      */
     public void showDashboardScene(User user) {
-        showDashboardSceneOnStage(user, primaryStage);
+        showDashboardScene(user, null);
     }
     
     /**
@@ -375,9 +385,12 @@ public class Main extends Application {
 
     /**
      * Affiche l'écran de détails d'un item avec enchères
+     * @param item L'item à afficher
+     * @param user L'utilisateur
+     * @param currentStage Le stage actuel (optionnel, sera déterminé si null)
      */
-    public void showItemDetailScene(Item item, User user) {
-        Stage stage = getStageForUser(user);
+    public void showItemDetailScene(Item item, User user, Stage currentStage) {
+        Stage stage = currentStage != null ? currentStage : getStageForUser(user);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/javafx/auth/view/item-detail.fxml"));
             Parent root = loader.load();
@@ -395,12 +408,21 @@ public class Main extends Application {
             e.printStackTrace();
         }
     }
+    
+    /**
+     * Affiche l'écran de détails d'un item avec enchères (surcharge pour compatibilité)
+     */
+    public void showItemDetailScene(Item item, User user) {
+        showItemDetailScene(item, user, null);
+    }
 
     /**
      * Affiche l'écran de notifications
+     * @param user L'utilisateur
+     * @param currentStage Le stage actuel (optionnel, sera déterminé si null)
      */
-    public void showNotificationsScene(User user) {
-        Stage stage = getStageForUser(user);
+    public void showNotificationsScene(User user, Stage currentStage) {
+        Stage stage = currentStage != null ? currentStage : getStageForUser(user);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/javafx/auth/view/notifications.fxml"));
             Parent root = loader.load();
@@ -418,12 +440,21 @@ public class Main extends Application {
             e.printStackTrace();
         }
     }
+    
+    /**
+     * Affiche l'écran de notifications (surcharge pour compatibilité)
+     */
+    public void showNotificationsScene(User user) {
+        showNotificationsScene(user, null);
+    }
 
     /**
      * Affiche l'écran de gestion du wallet
+     * @param user L'utilisateur
+     * @param currentStage Le stage actuel (optionnel, sera déterminé si null)
      */
-    public void showWalletScene(User user) {
-        Stage stage = getStageForUser(user);
+    public void showWalletScene(User user, Stage currentStage) {
+        Stage stage = currentStage != null ? currentStage : getStageForUser(user);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/javafx/auth/view/wallet.fxml"));
             Parent root = loader.load();
@@ -440,6 +471,13 @@ public class Main extends Application {
             System.err.println("Erreur lors du chargement du wallet");
             e.printStackTrace();
         }
+    }
+    
+    /**
+     * Affiche l'écran de gestion du wallet (surcharge pour compatibilité)
+     */
+    public void showWalletScene(User user) {
+        showWalletScene(user, null);
     }
 
     /**
