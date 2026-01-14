@@ -727,7 +727,8 @@ public class AdminDashboardController {
     @FXML
     private void handleLogout() {
         if (mainApp != null) {
-            mainApp.showLoginScene();
+            javafx.stage.Stage currentStage = (javafx.stage.Stage) logoutButton.getScene().getWindow();
+            mainApp.showLoginScene(currentStage);
         }
     }
     

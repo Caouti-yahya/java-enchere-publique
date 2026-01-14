@@ -113,7 +113,8 @@ public class BanTimerController {
             timeline.stop();
         }
         if (mainApp != null) {
-            mainApp.showLoginScene();
+            javafx.stage.Stage currentStage = (javafx.stage.Stage) closeButton.getScene().getWindow();
+            mainApp.showLoginScene(currentStage);
         }
     }
 }

@@ -127,6 +127,14 @@ public class Main extends Application {
      * Affiche l'écran de connexion
      */
     public void showLoginScene() {
+        showLoginScene(null);
+    }
+    
+    /**
+     * Affiche l'écran de connexion (surcharge avec stage optionnel)
+     * @param currentStage Le stage actuel (sera fermé si fourni)
+     */
+    public void showLoginScene(Stage currentStage) {
         try {
             java.net.URL fxmlResource = getClass().getResource("/com/javafx/auth/view/login.fxml");
             if (fxmlResource == null) {
@@ -146,8 +154,16 @@ public class Main extends Application {
             }
             
             applyStyles(loginScene);
+            
+            // Si un stage est fourni (fenêtre utilisateur), le fermer
+            if (currentStage != null && currentStage != primaryStage) {
+                currentStage.close();
+            }
+            
+            // Toujours afficher sur le primaryStage
             primaryStage.setScene(loginScene);
             primaryStage.centerOnScreen();
+            primaryStage.show();
         } catch (Exception e) {
             System.err.println("Erreur lors du chargement de l'écran de connexion");
             e.printStackTrace();
