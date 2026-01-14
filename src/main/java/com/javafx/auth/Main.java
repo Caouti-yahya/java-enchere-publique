@@ -38,6 +38,13 @@ public class Main extends Application {
     private BidQueueManager bidQueueManager;
     private BiddingService biddingService;
     
+    /**
+     * Gets the initialized BiddingService instance
+     */
+    public BiddingService getBiddingService() {
+        return biddingService;
+    }
+    
     // Track user windows
     private final ConcurrentHashMap<Integer, Stage> userStages = new ConcurrentHashMap<>();
     
@@ -397,6 +404,10 @@ public class Main extends Application {
 
             ItemDetailController controller = loader.getController();
             controller.setMainApp(this, user, item);
+            // Pass the initialized BiddingService to the controller
+            if (biddingService != null) {
+                controller.setBiddingService(biddingService);
+            }
 
             Scene scene = new Scene(root, 1200, 800);
             

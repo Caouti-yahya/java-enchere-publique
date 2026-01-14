@@ -105,11 +105,19 @@ public class ItemDetailController {
 
     public ItemDetailController() {
         this.itemService = new ItemService();
-        this.biddingService = new BiddingService();
+        // BiddingService will be set by Main with initialized BidQueueManager
+        this.biddingService = null;
         this.walletService = new WalletService();
         this.watchlistService = new WatchlistService();
         this.notificationService = new NotificationService();
         this.bidsList = FXCollections.observableArrayList();
+    }
+    
+    /**
+     * Sets the bidding service (called by Main to use the initialized service with BidQueueManager)
+     */
+    public void setBiddingService(BiddingService biddingService) {
+        this.biddingService = biddingService;
     }
 
     @FXML
@@ -426,6 +434,12 @@ public class ItemDetailController {
                 showAlert(Alert.AlertType.ERROR, "Erreur", "Montant maximum proxy invalide");
                 return;
             }
+        }
+        
+        // Check if bidding service is initialized
+        if (biddingService == null) {
+            showAlert(Alert.AlertType.ERROR, "Erreur", "Service d'enchères non initialisé. Veuillez réessayer.");
+            return;
         }
         
         // Disable button during processing
