@@ -31,20 +31,20 @@ public class ItemDAO {
      * @return true si la création a réussi, false sinon
      */
     public boolean create(Item item) {
-        return create(item, 7);
+        return create(item, 168); // Default: 7 days
     }
     
     /**
      * Crée un nouvel item dans la base de données avec durée d'enchère personnalisée
      * @param item L'item à créer
-     * @param auctionDurationDays Durée de l'enchère en jours
+     * @param auctionDurationHours Durée de l'enchère en heures
      * @return true si la création a réussi, false sinon
      */
-    public boolean create(Item item, int auctionDurationDays) {
+    public boolean create(Item item, int auctionDurationHours) {
         // Date de début : maintenant (ou auction_start_time si PENDING)
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         java.time.LocalDateTime startTime = item.getAuctionStartTime() != null ? item.getAuctionStartTime() : now;
-        java.time.LocalDateTime endTime = startTime.plusDays(auctionDurationDays);
+        java.time.LocalDateTime endTime = startTime.plusHours(auctionDurationHours);
         
         // Statut d'enchère (ACTIVE par défaut si non défini)
         Item.AuctionStatus status = item.getAuctionStatus() != null ? item.getAuctionStatus() : Item.AuctionStatus.ACTIVE;

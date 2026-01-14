@@ -32,7 +32,7 @@ public class ItemService {
      * @throws IllegalArgumentException si les paramètres sont invalides
      */
     public Item createItem(String title, String description, String imageUrl, BigDecimal price, Integer categoryId, Integer sellerId) {
-        return createItem(title, description, imageUrl, price, categoryId, sellerId, Item.AuctionStatus.ACTIVE, 7);
+        return createItem(title, description, imageUrl, price, categoryId, sellerId, Item.AuctionStatus.ACTIVE, 168); // Default: 7 days
     }
     
     /**
@@ -44,11 +44,11 @@ public class ItemService {
      * @param categoryId L'ID de la catégorie
      * @param sellerId L'ID du vendeur
      * @param auctionStatus Le statut initial de l'enchère (ACTIVE ou PENDING)
-     * @param auctionDurationDays La durée de l'enchère en jours
+     * @param auctionDurationHours La durée de l'enchère en heures
      * @return Item créé si succès, null sinon
      * @throws IllegalArgumentException si les paramètres sont invalides
      */
-    public Item createItem(String title, String description, String imageUrl, BigDecimal price, Integer categoryId, Integer sellerId, Item.AuctionStatus auctionStatus, int auctionDurationDays) {
+    public Item createItem(String title, String description, String imageUrl, BigDecimal price, Integer categoryId, Integer sellerId, Item.AuctionStatus auctionStatus, int auctionDurationHours) {
         // Validation
         if (title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("Le titre est obligatoire");
@@ -62,8 +62,8 @@ public class ItemService {
         if (auctionStatus == null) {
             auctionStatus = Item.AuctionStatus.ACTIVE;
         }
-        if (auctionDurationDays < 1) {
-            throw new IllegalArgumentException("La durée de l'enchère doit être d'au moins 1 jour");
+        if (auctionDurationHours < 1) {
+            throw new IllegalArgumentException("La durée de l'enchère doit être d'au moins 1 heure");
         }
 
         Item item = new Item(title.trim(), description, price, categoryId, sellerId);
@@ -71,7 +71,7 @@ public class ItemService {
         item.setAuctionStatus(auctionStatus);
         
         try {
-            if (itemDAO.create(item, auctionDurationDays)) {
+            if (itemDAO.create(item, auctionDurationHours)) {
                 return item;
             }
         } catch (RuntimeException e) {

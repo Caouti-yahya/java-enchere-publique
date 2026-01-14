@@ -120,9 +120,9 @@ public class ItemFormController {
             auctionStatusComboBox.setValue("ACTIVE");
         }
         
-        // Valeur par défaut pour la durée (7 jours)
+        // Valeur par défaut pour la durée (168 heures = 7 jours)
         if (auctionDurationField != null && auctionDurationField.getText().isEmpty()) {
-            auctionDurationField.setText("7");
+            auctionDurationField.setText("168");
         }
     }
 
@@ -229,12 +229,12 @@ public class ItemFormController {
                     : "ACTIVE";
                 Item.AuctionStatus auctionStatus = Item.AuctionStatus.valueOf(statusText);
                 
-                int durationDays = 7;
+                int durationHours = 168; // Default: 7 days
                 try {
                     if (auctionDurationField != null && !auctionDurationField.getText().trim().isEmpty()) {
-                        durationDays = Integer.parseInt(auctionDurationField.getText().trim());
-                        if (durationDays < 1) {
-                            showAlert(Alert.AlertType.ERROR, "Erreur", "La durée de l'enchère doit être d'au moins 1 jour");
+                        durationHours = Integer.parseInt(auctionDurationField.getText().trim());
+                        if (durationHours < 1) {
+                            showAlert(Alert.AlertType.ERROR, "Erreur", "La durée de l'enchère doit être d'au moins 1 heure");
                             return;
                         }
                     }
@@ -251,7 +251,7 @@ public class ItemFormController {
                     categoryId,
                     currentUser.getId(),
                     auctionStatus,
-                    durationDays
+                    durationHours
                 );
 
                 if (newItem != null) {

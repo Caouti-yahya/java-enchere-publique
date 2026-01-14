@@ -65,8 +65,8 @@
                         <Label text="Statut initial:" GridPane.columnIndex="0" GridPane.rowIndex="7" style="-fx-font-weight: bold;" />
                         <ComboBox fx:id="auctionStatusComboBox" promptText="ACTIVE" prefWidth="350.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
                         
-                        <Label text="Durée (jours):" GridPane.columnIndex="0" GridPane.rowIndex="8" style="-fx-font-weight: bold;" />
-                        <TextField fx:id="auctionDurationField" promptText="7" text="7" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                        <Label text="Durée (heures):" GridPane.columnIndex="0" GridPane.rowIndex="8" style="-fx-font-weight: bold;" />
+                        <TextField fx:id="auctionDurationField" promptText="168" text="168" GridPane.columnIndex="1" GridPane.rowIndex="8" />
                      </children>
                   </GridPane>
                   
