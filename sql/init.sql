@@ -8,11 +8,19 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(20) DEFAULT 'USER' CHECK (role IN ('USER', 'MODERATOR', 'ADMIN')),
+    is_suspended BOOLEAN DEFAULT FALSE,
+    suspension_reason TEXT,
+    suspended_at TIMESTAMP,
+    suspended_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    ban_expires_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Index sur email pour améliorer les performances de recherche
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+CREATE INDEX IF NOT EXISTS idx_users_is_suspended ON users(is_suspended);
+CREATE INDEX IF NOT EXISTS idx_users_ban_expires_at ON users(ban_expires_at);
 
 -- Table des catégories
 CREATE TABLE IF NOT EXISTS categories (
