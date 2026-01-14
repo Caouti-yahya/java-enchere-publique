@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
  */
 public class Notification {
     public enum NotificationType {
-        OUTBID, AUCTION_ENDING, AUCTION_WON, AUCTION_LOST, PAYMENT_RECEIVED
+        OUTBID, AUCTION_ENDING, AUCTION_WON, AUCTION_LOST, PAYMENT_RECEIVED, BID_CANCELLED, OFFER_CANCELLED
     }
 
     private Integer id;

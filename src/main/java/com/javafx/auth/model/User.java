@@ -22,6 +22,7 @@ public class User {
     private String suspensionReason;
     private LocalDateTime suspendedAt;
     private Integer suspendedBy;
+    private LocalDateTime banExpiresAt;
 
     // Constructeur par défaut
     public User() {
@@ -124,6 +125,14 @@ public class User {
     public void setSuspendedBy(Integer suspendedBy) {
         this.suspendedBy = suspendedBy;
     }
+
+    public LocalDateTime getBanExpiresAt() {
+        return banExpiresAt;
+    }
+
+    public void setBanExpiresAt(LocalDateTime banExpiresAt) {
+        this.banExpiresAt = banExpiresAt;
+    }
     
     // Méthodes utilitaires
     public boolean isAdmin() {
@@ -136,6 +145,19 @@ public class User {
     
     public boolean canModerate() {
         return isModerator() && !isSuspended;
+    }
+    
+    /**
+     * Vérifie si l'utilisateur est actuellement banni (suspension ou ban temporaire actif)
+     */
+    public boolean isBanned() {
+        if (isSuspended) {
+            return true;
+        }
+        if (banExpiresAt != null) {
+            return java.time.LocalDateTime.now().isBefore(banExpiresAt);
+        }
+        return false;
     }
 
     @Override

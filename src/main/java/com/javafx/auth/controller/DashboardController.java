@@ -50,6 +50,9 @@ public class DashboardController {
     private Button logoutButton;
     
     @FXML
+    private Button adminDashboardButton;
+    
+    @FXML
     private GridPane itemsGrid;
     
     private ItemService itemService;
@@ -79,6 +82,15 @@ public class DashboardController {
         
         if (user != null) {
             welcomeLabel.setText("Bienvenue, " + user.getName() + " !");
+            
+            // Afficher le bouton admin dashboard seulement pour les admins
+            if (user.isAdmin()) {
+                adminDashboardButton.setVisible(true);
+                adminDashboardButton.setManaged(true);
+            } else {
+                adminDashboardButton.setVisible(false);
+                adminDashboardButton.setManaged(false);
+            }
         }
         
         loadItems();
@@ -323,6 +335,17 @@ public class DashboardController {
                 currentStage = (javafx.stage.Stage) walletButton.getScene().getWindow();
             }
             mainApp.showWalletScene(currentUser, currentStage);
+        }
+    }
+
+    /**
+     * Gère l'action du bouton "Admin Dashboard"
+     */
+    @FXML
+    private void handleAdminDashboard() {
+        if (mainApp != null && currentUser != null) {
+            javafx.stage.Stage currentStage = (javafx.stage.Stage) adminDashboardButton.getScene().getWindow();
+            mainApp.showAdminDashboardScene(currentUser, currentStage);
         }
     }
 

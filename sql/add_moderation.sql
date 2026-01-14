@@ -7,9 +7,11 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN DEFAULT FALSE;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS suspension_reason TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMP;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS ban_expires_at TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_users_is_suspended ON users(is_suspended);
+CREATE INDEX IF NOT EXISTS idx_users_ban_expires_at ON users(ban_expires_at);
 
 -- Table pour les rapports de modération
 CREATE TABLE IF NOT EXISTS moderation_reports (

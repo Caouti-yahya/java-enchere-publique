@@ -75,17 +75,41 @@ public class LoginController {
             var user = authService.login(email, password);
             
             if (user != null) {
-                // Ouvrir une nouvelle fenêtre pour cet utilisateur
-                if (mainApp != null) {
-                    mainApp.showUserWindow(user);
+                // Vérifier si l'utilisateur est banni (double vérification)
+                if (user.isBanned()) {
+                    // Afficher le timer de ban
+                    if (mainApp != null) {
+                        mainApp.showBanTimerScene(user);
+                    }
+                    showMessage("Votre compte est suspendu", true);
+                } else {
+                    // Ouvrir une nouvelle fenêtre pour cet utilisateur
+                    if (mainApp != null) {
+                        mainApp.showUserWindow(user);
+                    }
+                    
+                    // Effacer les champs pour permettre une nouvelle connexion
+                    emailField.clear();
+                    passwordField.clear();
+                    showMessage("Connexion réussie ! Fenêtre ouverte pour " + user.getName(), false);
                 }
-                
-                // Effacer les champs pour permettre une nouvelle connexion
-                emailField.clear();
-                passwordField.clear();
-                showMessage("Connexion réussie ! Fenêtre ouverte pour " + user.getName(), false);
             } else {
                 showMessage("Email ou mot de passe incorrect", true);
+            }
+        } catch (IllegalStateException e) {
+            // Utilisateur banni - récupérer l'utilisateur pour afficher le timer
+            try {
+                // Recharger l'utilisateur pour obtenir les infos de ban
+                com.javafx.auth.dao.UserDAO userDAO = new com.javafx.auth.dao.UserDAO();
+                com.javafx.auth.model.User bannedUser = userDAO.findByEmail(email);
+                if (bannedUser != null && bannedUser.isBanned()) {
+                    if (mainApp != null) {
+                        mainApp.showBanTimerScene(bannedUser);
+                    }
+                }
+            } catch (Exception ex) {
+                // Si on ne peut pas charger l'utilisateur, afficher juste le message
+                showMessage(e.getMessage(), true);
             }
         } catch (Exception e) {
             showMessage("Erreur lors de la connexion: " + e.getMessage(), true);

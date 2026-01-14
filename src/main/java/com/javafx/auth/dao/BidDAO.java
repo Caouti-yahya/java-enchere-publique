@@ -233,6 +233,47 @@ public class BidDAO {
         return bids;
     }
 
+    /**
+     * Récupère toutes les enchères (pour admin)
+     */
+    public List<Bid> findAll() {
+        List<Bid> bids = new ArrayList<>();
+        String sql = "SELECT id, item_id, bidder_id, amount, is_proxy_bid, proxy_max_amount, status, created_at " +
+                     "FROM bids ORDER BY created_at DESC";
+        
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                bids.add(mapResultSetToBid(rs));
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération de toutes les enchères: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return bids;
+    }
+
+    /**
+     * Annule une enchère (change le statut à REFUNDED)
+     */
+    public boolean cancel(Integer bidId) {
+        String sql = "UPDATE bids SET status = 'REFUNDED'::VARCHAR WHERE id = ?";
+        
+        try (Connection conn = dbConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, bidId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de l'annulation de l'enchère: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     private Bid mapResultSetToBid(ResultSet rs) {
         try {
             Bid bid = new Bid();

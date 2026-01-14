@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="dashboard-container" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.auth.controller.BanTimerController" spacing="20">
+   <padding>
+      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+   </padding>
+   <children>
+      <Label text="⛔ Compte Suspendu" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #DC2626;" />
+      
+      <Separator />
+      
+      <Label fx:id="banReasonLabel" wrapText="true" style="-fx-font-size: 14px; -fx-text-fill: #111827;" />
+      
+      <VBox spacing="10" alignment="CENTER">
+         <Label text="Votre compte sera débloqué dans:" style="-fx-font-size: 16px; -fx-font-weight: 600;" />
+         <Label fx:id="timerLabel" text="Calcul en cours..." style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #2563EB;" />
+      </VBox>
+      
+      <Region VBox.vgrow="ALWAYS" />
+      
+      <Button fx:id="closeButton" onAction="#handleClose" text="Fermer" styleClass="secondary" />
+   </children>
+</VBox>

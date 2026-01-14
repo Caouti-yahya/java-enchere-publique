@@ -49,6 +49,7 @@ public class AuthService {
      * @param email L'email de l'utilisateur
      * @param password Le mot de passe en clair
      * @return User si authentification réussie, null sinon
+     * @throws IllegalStateException si l'utilisateur est banni (avec message contenant les infos de ban)
      */
     public User login(String email, String password) {
         // Trouver l'utilisateur par email
@@ -60,6 +61,19 @@ public class AuthService {
 
         // Vérifier le mot de passe avec BCrypt
         if (BCrypt.checkpw(password, user.getPassword())) {
+            // Vérifier si l'utilisateur est banni
+            if (user.isBanned()) {
+                // Créer une exception avec les informations de ban
+                String banMessage = "Votre compte est suspendu";
+                if (user.getSuspensionReason() != null && !user.getSuspensionReason().isEmpty()) {
+                    banMessage += ": " + user.getSuspensionReason();
+                }
+                if (user.getBanExpiresAt() != null) {
+                    banMessage += ". Le ban expire le: " + user.getBanExpiresAt().toString();
+                }
+                throw new IllegalStateException(banMessage);
+            }
+            
             // Ne pas retourner le mot de passe hashé dans l'objet User
             user.setPassword(null);
             return user;

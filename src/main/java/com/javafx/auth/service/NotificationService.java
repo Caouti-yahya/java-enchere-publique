@@ -93,5 +93,31 @@ public class NotificationService {
     public boolean markAsRead(Integer notificationId) {
         return notificationDAO.markAsRead(notificationId);
     }
+
+    /**
+     * Notifie un utilisateur que son enchère a été annulée
+     */
+    public void notifyBidCancelled(Integer userId, Integer itemId, String itemTitle, String reason) {
+        createNotification(
+            userId,
+            Notification.NotificationType.BID_CANCELLED,
+            "Enchère annulée",
+            "Votre enchère sur '" + itemTitle + "' a été annulée. " + (reason != null ? reason : ""),
+            itemId
+        );
+    }
+
+    /**
+     * Notifie un utilisateur que son offre a été annulée (alias pour bid cancellation)
+     */
+    public void notifyOfferCancelled(Integer userId, Integer itemId, String itemTitle, String reason) {
+        createNotification(
+            userId,
+            Notification.NotificationType.OFFER_CANCELLED,
+            "Offre annulée",
+            "Votre offre sur '" + itemTitle + "' a été annulée. " + (reason != null ? reason : ""),
+            itemId
+        );
+    }
 }
 

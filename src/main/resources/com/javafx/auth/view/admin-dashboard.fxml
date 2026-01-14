@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="dashboard-container" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.auth.controller.AdminDashboardController">
+   <children>
+      <!-- En-tête -->
+      <HBox styleClass="dashboard-header" alignment="CENTER_LEFT" spacing="12">
+         <padding>
+            <Insets bottom="12.0" left="20.0" right="20.0" top="12.0" />
+         </padding>
+         <children>
+            <Label fx:id="welcomeLabel" text="Admin Dashboard" styleClass="dashboard-title" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="actAsClientButton" onAction="#handleActAsClient" text="👤 Agir en tant que client" />
+            <Button fx:id="logoutButton" onAction="#handleLogout" text="🚪 Déconnexion" styleClass="secondary" />
+         </children>
+      </HBox>
+      
+      <Separator />
+      
+      <!-- Contenu principal avec onglets -->
+      <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+         <tabs>
+            <!-- Onglet Gestion des utilisateurs -->
+            <Tab text="👥 Utilisateurs">
+               <content>
+                  <VBox spacing="10">
+                     <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                     </padding>
+                     <children>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                           <Label text="🔍 Rechercher:" style="-fx-font-weight: 600; -fx-font-size: 14px;" />
+                           <TextField fx:id="userSearchField" promptText="Rechercher par nom ou email..." HBox.hgrow="ALWAYS" />
+                           <Button fx:id="userSearchButton" onAction="#handleUserSearch" text="Rechercher" />
+                           <Button fx:id="refreshUsersButton" onAction="#loadUsers" text="🔄 Actualiser" />
+                        </HBox>
+                        <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+                           <columns>
+                              <TableColumn fx:id="userIdColumn" text="ID" prefWidth="50" />
+                              <TableColumn fx:id="userNameColumn" text="Nom" prefWidth="150" />
+                              <TableColumn fx:id="userEmailColumn" text="Email" prefWidth="200" />
+                              <TableColumn fx:id="userRoleColumn" text="Rôle" prefWidth="100" />
+                              <TableColumn fx:id="userStatusColumn" text="Statut" prefWidth="120" />
+                              <TableColumn fx:id="userBanExpiresColumn" text="Ban expire le" prefWidth="180" />
+                              <TableColumn fx:id="userActionsColumn" text="Actions" prefWidth="250" />
+                           </columns>
+                        </TableView>
+                     </children>
+                  </VBox>
+               </content>
+            </Tab>
+            
+            <!-- Onglet Gestion des enchères -->
+            <Tab text="💰 Enchères">
+               <content>
+                  <VBox spacing="10">
+                     <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                     </padding>
+                     <children>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                           <Label text="🔍 Rechercher:" style="-fx-font-weight: 600; -fx-font-size: 14px;" />
+                           <TextField fx:id="bidSearchField" promptText="Rechercher par ID d'enchère ou item..." HBox.hgrow="ALWAYS" />
+                           <Button fx:id="bidSearchButton" onAction="#handleBidSearch" text="Rechercher" />
+                           <Button fx:id="refreshBidsButton" onAction="#loadBids" text="🔄 Actualiser" />
+                        </HBox>
+                        <TableView fx:id="bidsTable" VBox.vgrow="ALWAYS">
+                           <columns>
+                              <TableColumn fx:id="bidIdColumn" text="ID" prefWidth="50" />
+                              <TableColumn fx:id="bidItemColumn" text="Item" prefWidth="200" />
+                              <TableColumn fx:id="bidBidderColumn" text="Enchérisseur" prefWidth="150" />
+                              <TableColumn fx:id="bidAmountColumn" text="Montant" prefWidth="100" />
+                              <TableColumn fx:id="bidStatusColumn" text="Statut" prefWidth="100" />
+                              <TableColumn fx:id="bidCreatedColumn" text="Créé le" prefWidth="180" />
+                              <TableColumn fx:id="bidActionsColumn" text="Actions" prefWidth="150" />
+                           </columns>
+                        </TableView>
+                     </children>
+                  </VBox>
+               </content>
+            </Tab>
+         </tabs>
+      </TabPane>
+   </children>
+</VBox>

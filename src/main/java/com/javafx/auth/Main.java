@@ -1,5 +1,7 @@
 package com.javafx.auth;
 
+import com.javafx.auth.controller.AdminDashboardController;
+import com.javafx.auth.controller.BanTimerController;
 import com.javafx.auth.controller.DashboardController;
 import com.javafx.auth.controller.ItemDetailController;
 import com.javafx.auth.controller.ItemFormController;
@@ -490,6 +492,77 @@ public class Main extends Application {
      */
     public void showWalletScene(User user) {
         showWalletScene(user, null);
+    }
+
+    /**
+     * Affiche l'écran du dashboard administrateur
+     * @param admin L'administrateur
+     * @param currentStage Le stage actuel (optionnel, sera déterminé si null)
+     */
+    public void showAdminDashboardScene(User admin, Stage currentStage) {
+        Stage stage = currentStage != null ? currentStage : getStageForUser(admin);
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/javafx/auth/view/admin-dashboard.fxml"));
+            Parent root = loader.load();
+
+            AdminDashboardController controller = loader.getController();
+            controller.setMainApp(this, admin);
+
+            Scene scene = new Scene(root, 1200, 800);
+            
+            applyStyles(scene);
+            stage.setScene(scene);
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            System.err.println("Erreur lors du chargement du dashboard administrateur");
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Affiche l'écran du dashboard administrateur (surcharge pour compatibilité)
+     */
+    public void showAdminDashboardScene(User admin) {
+        showAdminDashboardScene(admin, null);
+    }
+
+    /**
+     * Affiche l'écran du timer de ban pour un utilisateur banni
+     * @param bannedUser L'utilisateur banni
+     * @param currentStage Le stage actuel (optionnel, sera déterminé si null)
+     */
+    public void showBanTimerScene(User bannedUser, Stage currentStage) {
+        Stage stage = currentStage;
+        if (stage == null) {
+            // Créer une nouvelle fenêtre pour l'utilisateur banni
+            stage = new Stage();
+            stage.setTitle("Compte Suspendu - " + bannedUser.getName());
+        }
+        
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/javafx/auth/view/ban-timer.fxml"));
+            Parent root = loader.load();
+
+            BanTimerController controller = loader.getController();
+            controller.setMainApp(this, bannedUser);
+
+            Scene scene = new Scene(root, 600, 400);
+            
+            applyStyles(scene);
+            stage.setScene(scene);
+            stage.centerOnScreen();
+            stage.show();
+        } catch (Exception e) {
+            System.err.println("Erreur lors du chargement de l'écran de ban timer");
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Affiche l'écran du timer de ban (surcharge pour compatibilité)
+     */
+    public void showBanTimerScene(User bannedUser) {
+        showBanTimerScene(bannedUser, null);
     }
 
     /**
