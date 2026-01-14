@@ -69,7 +69,19 @@ public class ItemFormController {
     private ComboBox<String> auctionStatusComboBox;
     
     @FXML
-    private TextField auctionDurationField;
+    private ComboBox<String> durationTypeComboBox;
+    
+    @FXML
+    private Label durationLabel;
+    
+    @FXML
+    private TextField auctionDurationDaysField;
+    
+    @FXML
+    private TextField auctionDurationHoursField;
+    
+    @FXML
+    private TextField auctionDurationMinutesField;
     
     private ItemService itemService;
     private Main mainApp;
@@ -120,9 +132,43 @@ public class ItemFormController {
             auctionStatusComboBox.setValue("ACTIVE");
         }
         
-        // Valeur par défaut pour la durée (168 heures = 7 jours)
-        if (auctionDurationField != null && auctionDurationField.getText().isEmpty()) {
-            auctionDurationField.setText("168");
+        // Initialiser le ComboBox du type de durée
+        if (durationTypeComboBox != null) {
+            durationTypeComboBox.getItems().addAll("Jours", "Heures et Minutes");
+            durationTypeComboBox.setValue("Jours");
+            
+            // Listener pour changer les champs affichés
+            durationTypeComboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
+                if (newValue != null) {
+                    if ("Jours".equals(newValue)) {
+                        // Afficher le champ jours
+                        durationLabel.setText("Durée (jours):");
+                        auctionDurationDaysField.setVisible(true);
+                        auctionDurationDaysField.setManaged(true);
+                        auctionDurationHoursField.setVisible(false);
+                        auctionDurationHoursField.setManaged(false);
+                        auctionDurationMinutesField.setVisible(false);
+                        auctionDurationMinutesField.setManaged(false);
+                    } else if ("Heures et Minutes".equals(newValue)) {
+                        // Afficher les champs heures et minutes
+                        durationLabel.setText("Durée:");
+                        auctionDurationDaysField.setVisible(false);
+                        auctionDurationDaysField.setManaged(false);
+                        auctionDurationHoursField.setVisible(true);
+                        auctionDurationHoursField.setManaged(true);
+                        auctionDurationMinutesField.setVisible(true);
+                        auctionDurationMinutesField.setManaged(true);
+                    }
+                }
+            });
+            
+            // Déclencher le listener pour l'état initial
+            durationTypeComboBox.getSelectionModel().select(0);
+        }
+        
+        // Valeur par défaut pour la durée (7 jours)
+        if (auctionDurationDaysField != null && auctionDurationDaysField.getText().isEmpty()) {
+            auctionDurationDaysField.setText("7");
         }
     }
 
@@ -230,12 +276,54 @@ public class ItemFormController {
                 Item.AuctionStatus auctionStatus = Item.AuctionStatus.valueOf(statusText);
                 
                 int durationHours = 168; // Default: 7 days
+                String durationType = durationTypeComboBox != null && durationTypeComboBox.getValue() != null
+                    ? durationTypeComboBox.getValue()
+                    : "Jours";
+                
                 try {
-                    if (auctionDurationField != null && !auctionDurationField.getText().trim().isEmpty()) {
-                        durationHours = Integer.parseInt(auctionDurationField.getText().trim());
-                        if (durationHours < 1) {
-                            showAlert(Alert.AlertType.ERROR, "Erreur", "La durée de l'enchère doit être d'au moins 1 heure");
+                    if ("Jours".equals(durationType)) {
+                        // Mode jours
+                        if (auctionDurationDaysField != null && !auctionDurationDaysField.getText().trim().isEmpty()) {
+                            int days = Integer.parseInt(auctionDurationDaysField.getText().trim());
+                            if (days < 1) {
+                                showAlert(Alert.AlertType.ERROR, "Erreur", "La durée de l'enchère doit être d'au moins 1 jour");
+                                return;
+                            }
+                            durationHours = days * 24;
+                        }
+                    } else if ("Heures et Minutes".equals(durationType)) {
+                        // Mode heures et minutes
+                        int hours = 0;
+                        int minutes = 0;
+                        
+                        if (auctionDurationHoursField != null && !auctionDurationHoursField.getText().trim().isEmpty()) {
+                            hours = Integer.parseInt(auctionDurationHoursField.getText().trim());
+                            if (hours < 0) {
+                                showAlert(Alert.AlertType.ERROR, "Erreur", "Le nombre d'heures doit être positif");
+                                return;
+                            }
+                        }
+                        
+                        if (auctionDurationMinutesField != null && !auctionDurationMinutesField.getText().trim().isEmpty()) {
+                            minutes = Integer.parseInt(auctionDurationMinutesField.getText().trim());
+                            if (minutes < 0 || minutes >= 60) {
+                                showAlert(Alert.AlertType.ERROR, "Erreur", "Le nombre de minutes doit être entre 0 et 59");
+                                return;
+                            }
+                        }
+                        
+                        if (hours == 0 && minutes == 0) {
+                            showAlert(Alert.AlertType.ERROR, "Erreur", "Veuillez spécifier au moins 1 heure ou 1 minute");
                             return;
+                        }
+                        
+                        // Convertir heures + minutes en heures totales (arrondir à l'heure supérieure)
+                        durationHours = hours;
+                        if (minutes > 0) {
+                            durationHours++; // Arrondir à l'heure supérieure si il y a des minutes
+                        }
+                        if (durationHours < 1) {
+                            durationHours = 1; // Minimum 1 heure
                         }
                     }
                 } catch (NumberFormatException e) {

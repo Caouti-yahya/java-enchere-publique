@@ -65,8 +65,17 @@
                         <Label text="Statut initial:" GridPane.columnIndex="0" GridPane.rowIndex="7" style="-fx-font-weight: bold;" />
                         <ComboBox fx:id="auctionStatusComboBox" promptText="ACTIVE" prefWidth="350.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
                         
-                        <Label text="Durée (heures):" GridPane.columnIndex="0" GridPane.rowIndex="8" style="-fx-font-weight: bold;" />
-                        <TextField fx:id="auctionDurationField" promptText="168" text="168" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                        <Label text="Type de durée:" GridPane.columnIndex="0" GridPane.rowIndex="8" style="-fx-font-weight: bold;" />
+                        <ComboBox fx:id="durationTypeComboBox" prefWidth="350.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                        
+                        <Label fx:id="durationLabel" text="Durée (jours):" GridPane.columnIndex="0" GridPane.rowIndex="9" style="-fx-font-weight: bold;" />
+                        <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="9">
+                           <children>
+                              <TextField fx:id="auctionDurationDaysField" promptText="7" text="7" HBox.hgrow="ALWAYS" visible="true" managed="true" />
+                              <TextField fx:id="auctionDurationHoursField" promptText="Heures" HBox.hgrow="ALWAYS" visible="false" managed="false" />
+                              <TextField fx:id="auctionDurationMinutesField" promptText="Minutes" prefWidth="100.0" visible="false" managed="false" />
+                           </children>
+                        </HBox>
                      </children>
                   </GridPane>
                   
